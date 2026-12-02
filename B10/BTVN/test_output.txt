@@ -1,0 +1,71 @@
+=== bai1_cicd
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B10/BTVN/bai1_cicd
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 9 items
+
+tests/test_app.py::test_healthz_200 PASSED                               [ 11%]
+tests/test_app.py::test_livez_and_readyz PASSED                          [ 22%]
+tests/test_app.py::test_create_and_get_order PASSED                      [ 33%]
+tests/test_app.py::test_create_order_validation[body0] PASSED            [ 44%]
+tests/test_app.py::test_create_order_validation[body1] PASSED            [ 55%]
+tests/test_app.py::test_create_order_validation[body2] PASSED            [ 66%]
+tests/test_app.py::test_create_order_validation[body3] PASSED            [ 77%]
+tests/test_app.py::test_create_order_validation[body4] PASSED            [ 88%]
+tests/test_app.py::test_get_missing_order_404 PASSED                     [100%]
+
+============================== 9 passed in 0.13s ===============================
+=== bai2_security
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B10/BTVN/bai2_security
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 26 items / 1 skipped
+
+tests/test_security_logic.py::test_valid_token_200 PASSED                [  3%]
+tests/test_security_logic.py::test_missing_token_401 PASSED              [  7%]
+tests/test_security_logic.py::test_non_bearer_scheme_401 PASSED          [ 11%]
+tests/test_security_logic.py::test_expired_token_401 PASSED              [ 15%]
+tests/test_security_logic.py::test_wrong_signature_401 PASSED            [ 19%]
+tests/test_security_logic.py::test_alg_none_rejected PASSED              [ 23%]
+tests/test_security_logic.py::test_missing_required_claim_401[claims0] PASSED [ 26%]
+tests/test_security_logic.py::test_missing_required_claim_401[claims1] PASSED [ 30%]
+tests/test_security_logic.py::test_garbage_token_401 PASSED              [ 34%]
+tests/test_security_logic.py::test_client_key_user_when_token_valid PASSED [ 38%]
+tests/test_security_logic.py::test_client_key_ip_when_token_invalid PASSED [ 42%]
+tests/test_security_logic.py::test_validate_item_rejects[None-body] PASSED [ 46%]
+tests/test_security_logic.py::test_validate_item_rejects[body1-body] PASSED [ 50%]
+tests/test_security_logic.py::test_validate_item_rejects[body2-name] PASSED [ 53%]
+tests/test_security_logic.py::test_validate_item_rejects[body3-name] PASSED [ 57%]
+tests/test_security_logic.py::test_validate_item_rejects[body4-name] PASSED [ 61%]
+tests/test_security_logic.py::test_validate_item_rejects[body5-name] PASSED [ 65%]
+tests/test_security_logic.py::test_validate_item_rejects[body6-name] PASSED [ 69%]
+tests/test_security_logic.py::test_validate_item_rejects[body7-price] PASSED [ 73%]
+tests/test_security_logic.py::test_validate_item_rejects[body8-price] PASSED [ 76%]
+tests/test_security_logic.py::test_validate_item_rejects[body9-price] PASSED [ 80%]
+tests/test_security_logic.py::test_validate_item_rejects[body10-unknown_fields] PASSED [ 84%]
+tests/test_security_logic.py::test_validate_item_accepts_and_strips PASSED [ 88%]
+tests/test_security_logic.py::test_validate_partial PASSED               [ 92%]
+tests/test_security_logic.py::test_sql_injection_is_inert PASSED         [ 96%]
+tests/test_security_logic.py::test_password_is_hashed PASSED             [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_app_secure.py:4: could not import 'flask_talisman': No module named 'flask_talisman'
+======================== 26 passed, 1 skipped in 0.49s =========================
+=== bai3_monitoring
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B10/BTVN/bai3_monitoring
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 5 items / 1 skipped
+
+tests/test_config.py::test_prometheus_scrapes_flask_api PASSED           [ 20%]
+tests/test_config.py::test_exactly_one_alert_rule_with_min_samples PASSED [ 40%]
+tests/test_config.py::test_dashboard_has_4_red_panels PASSED             [ 60%]
+tests/test_config.py::test_grafana_provisioning_matches PASSED           [ 80%]
+tests/test_config.py::test_compose_wires_services PASSED                 [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_metrics.py:6: could not import 'prometheus_flask_exporter': No module named 'prometheus_flask_exporter'
+========================= 5 passed, 1 skipped in 0.03s =========================
