@@ -1,0 +1,20 @@
+groups:
+  - name: flask-api-slo
+    rules:
+      # SLO: 99% request không lỗi 5xx. Bắn alert khi error rate 5 phút > 5%
+      # VÀ có đủ mẫu (>= 50 request trong 5 phút) để tránh báo động giả khi traffic thấp.
+      - alert: FlaskApiHighErrorRate
+        expr: |
+          (
+            sum(rate(flask_http_request_total{job="flask-api", status=~"5.."}[5m]))
+              /
+            sum(rate(flask_http_request_total{job="flask-api"}[5m]))
+          ) > 0.05
+          and
+          sum(increase(flask_http_request_total{job="flask-api"}[5m])) >= 50
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "Flask API 5xx error rate > 5% (5m)"
+          description: "Error rate hiện tại {{ $value | humanizePercentage }}. Kiểm tra log theo request_id, xem xét rollback."

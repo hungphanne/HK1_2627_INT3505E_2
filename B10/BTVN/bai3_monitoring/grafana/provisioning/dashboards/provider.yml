@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: flask-api
+    folder: SOA B10
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
