@@ -1,0 +1,106 @@
+################ P1 · URI Path Versioning ################
+
+$ curl -s localhost:5001/api/v1/users/1
+{"email":"a@vnu.vn","full_name":"Văn Nguyễn","id":1}
+
+
+$ curl -s localhost:5001/api/v2/users/1
+{"email":"a@vnu.vn","first_name":"Văn","id":1,"last_name":"Nguyễn"}
+
+
+$ curl -si localhost:5001/api/v1/users/1 | grep -iE '^(HTTP|Sunset|Deprecation|Link)'
+HTTP/1.1 200 OK
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2/users>; rel="successor-version"
+
+
+$ curl -s -X POST localhost:5001/api/v2/users -H 'Content-Type: application/json' -d '{"first_name":"Hùng","last_name":"Nguyễn","email":"h@vnu.vn"}'
+{"email":"h@vnu.vn","first_name":"Hùng","id":3,"last_name":"Nguyễn"}
+
+
+$ curl -s -X POST localhost:5001/api/v2/users -H 'Content-Type: application/json' -d '{"first_name":""}'
+{"error":"validation failed","fields":{"email":"invalid email","first_name":"required string, 1-50 chars","last_name":"required string, 1-50 chars"}}
+
+################ P2 · Header Versioning ################
+
+$ curl -si localhost:5002/users/1 | grep -iE '^(HTTP|X-API-Version-Served)|^\{'
+HTTP/1.1 200 OK
+X-API-Version-Served: 2
+{"email":"a@vnu.vn","first_name":"Văn","id":1,"last_name":"Nguyễn"}
+
+
+$ curl -si -H 'X-API-Version: 1' localhost:5002/users/1 | grep -iE '^(HTTP|X-API-Version-Served)|^\{'
+HTTP/1.1 200 OK
+X-API-Version-Served: 1
+{"full_name":"Văn Nguyễn","id":1}
+
+
+$ curl -si -H 'X-API-Version: 2024-06-20' localhost:5002/users/1 | grep -iE '^(HTTP|X-API-Version-Served)|^\{'
+HTTP/1.1 200 OK
+X-API-Version-Served: 2024-06-20
+{"display_name":"Nguyễn Văn","email":"a@vnu.vn","first_name":"Văn","id":1,"last_name":"Nguyễn"}
+
+
+$ curl -si -H 'X-API-Version: 99' localhost:5002/users/1 | grep -iE '^(HTTP|X-API-Version-Served)|^\{'
+HTTP/1.1 400 BAD REQUEST
+{"error":"unsupported version","requested":"99","supported":["1","2","2024-06-20"]}
+
+################ P3 · Sunset Middleware ################
+# Trước sunset (V1_SUNSET=2026-12-31):
+
+$ curl -si localhost:5003/api/v1/users/1 | grep -iE '^(HTTP|Sunset|Deprecation|Link)|^\{'
+HTTP/1.1 200 OK
+Deprecation: true
+Sunset: Thu, 31 Dec 2026 23:59:59 GMT
+Link: </api/v2/users>; rel="successor-version"
+{"full_name":"Nguyễn Văn A","id":1}
+
+# Sau sunset (V1_SUNSET=2020-01-01):
+
+$ curl -si localhost:5003/api/v1/users/1 | grep -iE '^(HTTP|Sunset|Link)|^\{'
+HTTP/1.1 410 GONE
+Sunset: Wed, 01 Jan 2020 00:00:00 GMT
+Link: </api/v2/users>; rel="successor-version"
+{"error":"gone","sunset":"Wed, 01 Jan 2020 00:00:00 GMT","use_instead":"/api/v2/users"}
+
+# Server log:
+WARNING sunset deprecated_call /api/v1/users/1 127.0.0.1
+WARNING sunset deprecated_call /api/v1/users/1 127.0.0.1
+################ P4 · Blue-Green Routing ################
+# 1) Cohort beta -> v2
+
+$ curl -si -X POST -H 'Content-Type: application/json' -H 'X-Cohort: beta' -d '{"account_id":"any"}' localhost:5004/orders | grep -iE '^(HTTP|X-Order-Handler)'
+HTTP/1.1 201 CREATED
+X-Order-Handler: v2
+
+# 2) acct_42 trong allow-list -> v2
+
+$ curl -si -X POST -H 'Content-Type: application/json' -d '{"account_id":"acct_42"}' localhost:5004/orders | grep -iE '^(HTTP|X-Order-Handler)'
+HTTP/1.1 201 CREATED
+X-Order-Handler: v2
+
+# 3) Bucket 5%: acct_72 (bucket 3) -> v2, acct_1 (bucket 53) -> v1
+
+$ curl -si -X POST -H 'Content-Type: application/json' -d '{"account_id":"acct_72"}' localhost:5004/orders | grep -iE '^(HTTP|X-Order-Handler)'
+HTTP/1.1 201 CREATED
+X-Order-Handler: v2
+
+
+$ curl -si -X POST -H 'Content-Type: application/json' -d '{"account_id":"acct_1"}' localhost:5004/orders | grep -iE '^(HTTP|X-Order-Handler)'
+HTTP/1.1 200 OK
+X-Order-Handler: v1
+
+# 4) Flip V2_PERCENT=100 -> acct_1 cũng sang v2
+
+$ curl -si -X POST -H 'Content-Type: application/json' -d '{"account_id":"acct_1"}' localhost:5004/orders | grep -iE '^(HTTP|X-Order-Handler)'
+HTTP/1.1 201 CREATED
+X-Order-Handler: v2
+
+# 5) Sau khi 100% ổn định: archive v1 sau 30 ngày (quy trình vận hành, không phải lệnh curl)
+# Server log gateway:
+INFO gateway route account=any -> v2 (cohort)
+INFO gateway route account=acct_42 -> v2 (allow-list)
+INFO gateway route account=acct_72 -> v2 (bucket=3<5?)
+INFO gateway route account=acct_1 -> v1 (bucket=53<5?)
+INFO gateway route account=acct_1 -> v2 (bucket=53<100?)

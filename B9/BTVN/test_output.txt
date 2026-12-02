@@ -1,0 +1,67 @@
+=== p1_uri_versioning
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B9/BTVN/p1_uri_versioning
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 10 items
+
+tests/test_p1.py::test_v1_returns_full_name PASSED                       [ 10%]
+tests/test_p1.py::test_v2_returns_split_name PASSED                      [ 20%]
+tests/test_p1.py::test_same_user_two_schemas PASSED                      [ 30%]
+tests/test_p1.py::test_not_found_both_versions PASSED                    [ 40%]
+tests/test_p1.py::test_v1_has_sunset_headers PASSED                      [ 50%]
+tests/test_p1.py::test_v2_has_no_sunset_header PASSED                    [ 60%]
+tests/test_p1.py::test_v2_post_creates_user PASSED                       [ 70%]
+tests/test_p1.py::test_v2_post_validation PASSED                         [ 80%]
+tests/test_p1.py::test_v1_has_no_post PASSED                             [ 90%]
+tests/test_p1.py::test_openapi_spec_is_valid_yaml PASSED                 [100%]
+
+============================== 10 passed in 0.12s ==============================
+=== p2_header_versioning
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B9/BTVN/p2_header_versioning
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 6 items
+
+tests/test_p2.py::test_default_is_latest_v2 PASSED                       [ 16%]
+tests/test_p2.py::test_explicit_v1 PASSED                                [ 33%]
+tests/test_p2.py::test_dated_version PASSED                              [ 50%]
+tests/test_p2.py::test_unsupported_version_400_no_fallback PASSED        [ 66%]
+tests/test_p2.py::test_not_found_keeps_version_header PASSED             [ 83%]
+tests/test_p2.py::test_vary_header_for_caches PASSED                     [100%]
+
+============================== 6 passed in 0.10s ===============================
+=== p3_sunset_middleware
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B9/BTVN/p3_sunset_middleware
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 5 items
+
+tests/test_p3.py::test_before_sunset_200_with_headers PASSED             [ 20%]
+tests/test_p3.py::test_after_sunset_410_gone PASSED                      [ 40%]
+tests/test_p3.py::test_exact_boundary_is_gone PASSED                     [ 60%]
+tests/test_p3.py::test_every_call_logs_warning PASSED                    [ 80%]
+tests/test_p3.py::test_v2_not_deprecated PASSED                          [100%]
+
+============================== 5 passed in 0.10s ===============================
+=== p4_blue_green_routing
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: <repo>/B9/BTVN/p4_blue_green_routing
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 10 items
+
+tests/test_p4.py::test_case1_cohort_beta_goes_v2 PASSED                  [ 10%]
+tests/test_p4.py::test_case1b_cohort_case_insensitive PASSED             [ 20%]
+tests/test_p4.py::test_case2_allow_listed_account_goes_v2 PASSED         [ 30%]
+tests/test_p4.py::test_case3_bucket_decides PASSED                       [ 40%]
+tests/test_p4.py::test_case3_bucket_is_sticky PASSED                     [ 50%]
+tests/test_p4.py::test_case4_flip_100_percent_all_v2 PASSED              [ 60%]
+tests/test_p4.py::test_case5_percent_zero_all_v1_except_cohort PASSED    [ 70%]
+tests/test_p4.py::test_rollout_ratio_close_to_percent PASSED             [ 80%]
+tests/test_p4.py::test_response_shapes PASSED                            [ 90%]
+tests/test_p4.py::test_invalid_body_400 PASSED                           [100%]
+
+============================== 10 passed in 0.20s ==============================
